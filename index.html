@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineStream - Netflix Style Movie Reviews</title>
+    <meta name="description" content="Discover popular movies, trending films, and top-rated cinema with detailed reviews and ratings">
+    <meta name="keywords" content="movies, reviews, cinema, ratings, popular films, trending movies">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2 class="clickable-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">CineStream</h2>
+            </div>
+            <div class="nav-menu">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" data-category="popular" data-type="movie">Home</a>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">Movies <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-link" data-category="popular" data-type="movie">Popular</a>
+                        <a href="#" class="dropdown-link" data-category="top_rated" data-type="movie">Top Rated</a>
+                        <a href="#" class="dropdown-link" data-category="upcoming" data-type="movie">Upcoming</a>
+                        <a href="#" class="dropdown-link" data-category="now_playing" data-type="movie">Now Playing</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle">TV Shows <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-link" data-category="popular" data-type="tv">Popular</a>
+                        <a href="#" class="dropdown-link" data-category="top_rated" data-type="tv">Top Rated</a>
+                        <a href="#" class="dropdown-link" data-category="on_the_air" data-type="tv">On TV</a>
+                        <a href="#" class="dropdown-link" data-category="airing_today" data-type="tv">Airing Today</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" id="mobileMenuToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <!-- Mobile Navigation Menu -->
+            <div class="mobile-nav-menu" id="mobileNavMenu">
+                <div class="nav-item">
+                    <a href="#" class="nav-link active" data-category="popular" data-type="movie">Home</a>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle mobile-dropdown-toggle">Movies <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-link" data-category="popular" data-type="movie">Popular</a>
+                        <a href="#" class="dropdown-link" data-category="top_rated" data-type="movie">Top Rated</a>
+                        <a href="#" class="dropdown-link" data-category="upcoming" data-type="movie">Upcoming</a>
+                        <a href="#" class="dropdown-link" data-category="now_playing" data-type="movie">Now Playing</a>
+                    </div>
+                </div>
+                <div class="nav-item dropdown">
+                    <a href="#" class="nav-link dropdown-toggle mobile-dropdown-toggle">TV Shows <i class="fas fa-chevron-down"></i></a>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-link" data-category="popular" data-type="tv">Popular</a>
+                        <a href="#" class="dropdown-link" data-category="top_rated" data-type="tv">Top Rated</a>
+                        <a href="#" class="dropdown-link" data-category="on_the_air" data-type="tv">On TV</a>
+                        <a href="#" class="dropdown-link" data-category="airing_today" data-type="tv">Airing Today</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Section -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-container">
+                <input type="text" id="searchInput" placeholder="Search for movies..." autocomplete="off">
+                <button id="searchBtn">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="loading-spinner">
+                <div class="spinner"></div>
+                <p>Loading movies...</p>
+            </div>
+
+            <!-- Error Message -->
+            <div id="errorMessage" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Oops! Something went wrong</h3>
+                <p id="errorText">Failed to load movies. Please check your internet connection and try again.</p>
+                <button id="retryBtn" class="retry-btn">Try Again</button>
+            </div>
+
+            <!-- Trending Movies Slider -->
+            <section class="trending-slider-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-fire"></i> Trending This Week</h2>
+                    <div class="slider-controls">
+                        <button class="slider-btn prev-btn" id="trendingPrevBtn">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="slider-btn next-btn" id="trendingNextBtn">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="trending-slider-container">
+                    <div class="trending-slider" id="trendingSlider">
+                        <div class="slider-loading">
+                            <div class="spinner"></div>
+                            <p>Loading trending movies...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Movies Section -->
+            <section id="moviesSection" class="movies-section">
+                <h2 id="sectionTitle">Popular Movies</h2>
+                <div id="moviesGrid" class="movies-grid">
+                    <!-- Movies will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- No Results Message -->
+            <div id="noResults" class="no-results" style="display: none;">
+                <i class="fas fa-film"></i>
+                <h3>No movies found</h3>
+                <p>Try searching with different keywords or browse our popular movies.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 CineStream. Movie data provided by TMDb.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

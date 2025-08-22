@@ -1,0 +1,69 @@
+Build a **Netflix-style Movie Review Website** using **HTML, CSS, and JavaScript only** with TMDb API.
+
+### Features Required:
+1. **Homepage**
+   - Show popular, trending, and top-rated movies.
+   - Movie card must show:
+     - Poster image
+     - Movie title
+     - IMDb-style rating
+     - Release year
+     - Hover animation + View Details button.
+
+2. **Search Feature**
+   - Search bar on top.
+   - Fetch movie results dynamically from TMDb.
+
+3. **Movie Details Page (movie.html)**
+   - Show:
+       - High-quality poster
+       - Title, tagline, release date, genres, and rating
+       - Overview/description
+       - Cast list (fetch via `/credits`)
+       - Similar movies (carousel view)
+   - **New Feature 1:** Show **movie trailer** using TMDb `/videos` endpoint.
+       - Use the **first YouTube trailer**.
+       - If no trailer, show a “Trailer Not Available” message.
+   - **New Feature 2:** Add a **"Download Now"** button:
+       - This is NOT a real download.
+       - It should open an **external ad link** in a **new tab**.
+       - I’ll manually insert the ad link in the code later.
+
+4. **Navigation Bar**
+   - Logo on left, "Home / Trending / Top Rated" on right.
+   - Sticky navbar + dark theme.
+
+5. **Dark Modern UI**
+   - Black + red Netflix vibe.
+   - Responsive for mobile, tablet, and desktop.
+   - Use **Poppins** Google Font + clean card-based layout.
+
+6. **API Integration**
+   - Use **TMDb API** endpoints:
+       - Popular: `https://api.themoviedb.org/3/movie/popular`
+       - Top Rated: `https://api.themoviedb.org/3/movie/top_rated`
+       - Upcoming: `https://api.themoviedb.org/3/movie/upcoming`
+       - Search: `https://api.themoviedb.org/3/search/movie`
+       - Details: `https://api.themoviedb.org/3/movie/{movie_id}`
+       - Credits: `https://api.themoviedb.org/3/movie/{movie_id}/credits`
+       - Videos (trailers): `https://api.themoviedb.org/3/movie/{movie_id}/videos`
+   - Use **fetch()** to get data dynamically.
+
+7. **File Structure**
+   - `index.html` → Homepage
+   - `movie.html` → Details page with trailer + download button
+   - `style.css` → Netflix-style modern dark design
+   - `script.js` → Fetch + render movies dynamically
+   - `config.js` → Store TMDb API key only.
+
+8. **Extra Functionalities**
+   - Loading spinner while fetching data.
+   - Error handling for missing data/trailers.
+   - SEO-friendly + responsive + mobile-first.
+   - Deploy-ready for Vercel, Netlify, InfinityFree, or GitHub Pages.
+
+### Important:
+- Use **HTML, CSS, JavaScript only**.
+- NO frameworks, NO backend.
+- Code must be clean, reusable, and well-commented.
+- Add a placeholder for the **fake Download Button link** where I’ll insert my ad link manually.

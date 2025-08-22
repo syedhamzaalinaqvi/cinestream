@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="movieTitle">Movie Details - CineStream</title>
+    <meta name="description" content="Detailed movie information, cast, ratings, and trailer">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase Configuration -->
+    <script type="module" src="firebase-config.js"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2 class="clickable-logo" onclick="window.location.href='index.html'" style="cursor: pointer;">CineStream</h2>
+            </div>
+            <div class="nav-menu">
+                <a href="index.html" class="nav-link back-home-btn">
+                    <i class="fas fa-arrow-left"></i> <span class="back-text">Back to Home</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Loading movie details...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="error-message" style="display: none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <h3>Movie Not Found</h3>
+        <p id="errorText">Unable to load movie details. The movie might not exist or there's a connection issue.</p>
+        <a href="index.html" class="retry-btn">Go Back Home</a>
+    </div>
+
+    <!-- Movie Details Content -->
+    <main id="movieContent" class="movie-details" style="display: none;">
+        <!-- Movie Hero Section -->
+        <section class="movie-hero">
+            <div class="hero-background">
+                <img id="backdropImage" src="" alt="Movie Backdrop" class="backdrop-img">
+                <div class="hero-overlay"></div>
+            </div>
+            <div class="hero-content">
+                <div class="container">
+                    <div class="movie-info">
+                        <div class="movie-poster">
+                            <img id="posterImage" src="" alt="Movie Poster">
+                        </div>
+                        <div class="movie-details-text">
+                            <h1 id="movieTitleMain">Movie Title</h1>
+                            <p id="movieTagline" class="tagline">Movie Tagline</p>
+                            <div class="movie-meta">
+                                <span id="movieRating" class="rating">
+                                    <i class="fas fa-star"></i> 0.0
+                                </span>
+                                <span id="movieYear" class="year">2023</span>
+                                <span id="movieRuntime" class="runtime">0 min</span>
+                                <span id="movieStatus" class="status">Released</span>
+                            </div>
+                            <div id="directorInfo" class="director-info">
+                                <!-- Director and writer info will be added here -->
+                            </div>
+                            <div id="additionalMeta" class="additional-meta">
+                                <!-- Additional metadata will be added here -->
+                            </div>
+                            <div id="movieGenres" class="genres">
+                                <!-- Genres will be added dynamically -->
+                            </div>
+                            <div class="action-buttons">
+                                <button id="watchTrailerBtn" class="btn btn-primary">
+                                    <i class="fas fa-play"></i> Watch Trailer
+                                </button>
+                                <button id="downloadBtn" class="btn btn-secondary">
+                                    <i class="fas fa-download"></i> Download Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Movie Overview -->
+        <section class="movie-overview">
+            <div class="container">
+                <h2>Overview</h2>
+                <p id="movieOverview">Movie overview will be loaded here...</p>
+            </div>
+        </section>
+
+        <!-- Movie Trailer -->
+        <section id="trailerSection" class="trailer-section" style="display: none;">
+            <div class="container">
+                <h2>Trailer</h2>
+                <div class="trailer-container">
+                    <div id="trailerPlayer" class="trailer-player">
+                        <!-- Trailer will be embedded here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trailer Not Available -->
+        <section id="noTrailerSection" class="no-trailer-section" style="display: none;">
+            <div class="container">
+                <div class="no-trailer">
+                    <i class="fas fa-video-slash"></i>
+                    <h3>Trailer Not Available</h3>
+                    <p>Sorry, no trailer is available for this movie at the moment.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cast Section -->
+        <section class="cast-section">
+            <div class="container">
+                <h2>Cast</h2>
+                <div id="castContainer" class="cast-grid">
+                    <!-- Cast members will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reviews Section -->
+        <section class="reviews-section">
+            <div class="container">
+                <div class="reviews-header">
+                    <h2>User Reviews</h2>
+                    <div id="reviewStats" class="review-stats">
+                        <span id="avgRating" class="avg-rating">
+                            <i class="fas fa-star"></i> 0.0
+                        </span>
+                        <span id="totalReviews" class="total-reviews">0 reviews</span>
+                    </div>
+                </div>
+
+                <!-- Authentication Section -->
+                <div id="authSection" class="auth-section">
+                    <button id="signInBtn" class="btn btn-primary auth-btn">
+                        <i class="fab fa-google"></i> Sign in with Google to Review
+                    </button>
+                    <div id="userInfo" class="user-info" style="display: none;">
+                        <div class="user-avatar">
+                            <img id="userPhoto" src="" alt="User" class="user-photo">
+                            <div class="user-details">
+                                <span id="userName" class="user-name"></span>
+                                <button id="signOutBtn" class="sign-out-btn">Sign Out</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Review Form -->
+                <div id="reviewForm" class="review-form" style="display: none;">
+                    <h3>Write a Review</h3>
+                    <div class="rating-input">
+                        <label>Your Rating:</label>
+                        <div class="star-rating">
+                            <i class="fas fa-star" data-rating="1"></i>
+                            <i class="fas fa-star" data-rating="2"></i>
+                            <i class="fas fa-star" data-rating="3"></i>
+                            <i class="fas fa-star" data-rating="4"></i>
+                            <i class="fas fa-star" data-rating="5"></i>
+                        </div>
+                        <span id="selectedRating" class="selected-rating">Select a rating</span>
+                    </div>
+                    <div class="comment-input">
+                        <label for="reviewComment">Your Review:</label>
+                        <textarea id="reviewComment" placeholder="Share your thoughts about this movie..." rows="4"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button id="submitReview" class="btn btn-primary" disabled>Submit Review</button>
+                        <button id="cancelReview" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </div>
+
+                <!-- Reviews List -->
+                <div class="reviews-list">
+                    <div class="reviews-controls">
+                        <select id="sortReviews" class="sort-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="highest">Highest Rated</option>
+                            <option value="lowest">Lowest Rated</option>
+                        </select>
+                    </div>
+                    <div id="reviewsList" class="reviews-container">
+                        <div class="loading-reviews">
+                            <div class="spinner"></div>
+                            <p>Loading reviews...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Similar Movies -->
+        <section class="similar-movies-section">
+            <div class="container">
+                <h2>Similar Movies</h2>
+                <div id="similarMovies" class="similar-movies-carousel">
+                    <!-- Similar movies will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script>
+        // Movie Details JavaScript
+        class MovieDetails {
+            constructor() {
+                this.contentId = this.getContentIdFromURL();
+                this.contentType = this.getContentTypeFromURL();
+                this.init();
+            }
+
+            getContentIdFromURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('id');
+            }
+
+            getContentTypeFromURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('type') || 'movie';
+            }
+
+            async init() {
+                if (!this.contentId) {
+                    this.showError('No content ID provided');
+                    return;
+                }
+
+                try {
+                    await this.loadContentDetails();
+                    await this.loadContentCredits();
+                    await this.loadContentTrailer();
+                    await this.loadSimilarContent();
+                    
+                    // Initialize reviews after Firebase loads
+                    this.initializeReviews();
+                } catch (error) {
+                    console.error('Error loading content details:', error);
+                    this.showError('Failed to load content details');
+                }
+            }
+
+            async loadContentDetails() {
+                const response = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}?api_key=${TMDB_API_KEY}`);
+                if (!response.ok) throw new Error('Failed to fetch content details');
+                
+                const content = await response.json();
+                this.renderContentDetails(content);
+            }
+
+            async loadContentCredits() {
+                try {
+                    const response = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}/credits?api_key=${TMDB_API_KEY}`);
+                    if (!response.ok) throw new Error('Failed to fetch credits');
+                    
+                    const credits = await response.json();
+                    this.renderDirectorWriter(credits.crew);
+                    this.renderCast(credits.cast);
+                } catch (error) {
+                    console.error('Error loading credits:', error);
+                }
+            }
+
+            async loadContentTrailer() {
+                try {
+                    const response = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}/videos?api_key=${TMDB_API_KEY}`);
+                    if (!response.ok) throw new Error('Failed to fetch videos');
+                    
+                    const videos = await response.json();
+                    const trailer = videos.results.find(video => 
+                        video.type === 'Trailer' && video.site === 'YouTube'
+                    );
+
+                    if (trailer) {
+                        this.renderTrailer(trailer);
+                    } else {
+                        this.showNoTrailer();
+                    }
+                } catch (error) {
+                    console.error('Error loading trailer:', error);
+                    this.showNoTrailer();
+                }
+            }
+
+            async loadSimilarContent() {
+                try {
+                    // Get content details to access genres for better filtering
+                    const detailsResponse = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}?api_key=${TMDB_API_KEY}`);
+                    const contentDetails = await detailsResponse.json();
+                    
+                    const response = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}/similar?api_key=${TMDB_API_KEY}`);
+                    if (!response.ok) throw new Error('Failed to fetch similar content');
+                    
+                    const data = await response.json();
+                    
+                    // Filter similar content by matching genres if available
+                    let filteredResults = data.results;
+                    if (contentDetails.genres && contentDetails.genres.length > 0) {
+                        const mainGenres = contentDetails.genres.map(g => g.id);
+                        filteredResults = data.results.filter(item => {
+                            if (item.genre_ids && item.genre_ids.length > 0) {
+                                return item.genre_ids.some(genreId => mainGenres.includes(genreId));
+                            }
+                            return true; // Include items without genre info
+                        });
+                    }
+                    
+                    this.renderSimilarContent(filteredResults.slice(0, 10));
+                } catch (error) {
+                    console.error('Error loading similar content:', error);
+                    // Fallback to basic similar content
+                    try {
+                        const response = await fetch(`${TMDB_BASE_URL}/${this.contentType}/${this.contentId}/similar?api_key=${TMDB_API_KEY}`);
+                        const data = await response.json();
+                        this.renderSimilarContent(data.results.slice(0, 10));
+                    } catch (fallbackError) {
+                        console.error('Fallback similar content failed:', fallbackError);
+                    }
+                }
+            }
+
+            renderContentDetails(content) {
+                const title = content.title || content.name;
+                const isMovie = this.contentType === 'movie';
+                
+                document.getElementById('movieTitle').textContent = `${title} - CineStream`;
+                document.getElementById('movieTitleMain').textContent = title;
+                document.getElementById('movieTagline').textContent = content.tagline || '';
+                document.getElementById('movieOverview').textContent = content.overview || 'No overview available.';
+                
+                // Images
+                const posterImg = document.getElementById('posterImage');
+                posterImg.src = content.poster_path ? `${TMDB_IMAGE_BASE_URL}/w500${content.poster_path}` : 'https://via.placeholder.com/500x750/333/fff?text=No+Poster';
+                posterImg.alt = title;
+
+                const backdropImg = document.getElementById('backdropImage');
+                if (content.backdrop_path) {
+                    backdropImg.src = `${TMDB_IMAGE_BASE_URL}/original${content.backdrop_path}`;
+                    backdropImg.alt = title;
+                }
+
+                // Rating
+                document.getElementById('movieRating').innerHTML = `
+                    <i class="fas fa-star"></i> ${content.vote_average ? content.vote_average.toFixed(1) : '0.0'}
+                `;
+
+                // Year and Runtime/Seasons
+                const dateField = isMovie ? content.release_date : content.first_air_date;
+                const releaseYear = dateField ? new Date(dateField).getFullYear() : 'Unknown';
+                document.getElementById('movieYear').textContent = releaseYear;
+                
+                if (isMovie) {
+                    document.getElementById('movieRuntime').textContent = content.runtime ? `${content.runtime} min` : 'Unknown';
+                } else {
+                    document.getElementById('movieRuntime').textContent = content.number_of_seasons ? `${content.number_of_seasons} Season${content.number_of_seasons > 1 ? 's' : ''}` : 'Unknown';
+                }
+
+                // Status
+                const statusElement = document.getElementById('movieStatus');
+                statusElement.textContent = content.status || 'Unknown';
+                if (content.status === 'Released' || content.status === 'Ended') {
+                    statusElement.style.background = 'rgba(34, 197, 94, 0.2)';
+                    statusElement.style.borderColor = '#22c55e';
+                    statusElement.style.color = '#22c55e';
+                } else if (content.status === 'Upcoming' || content.status === 'In Production') {
+                    statusElement.style.background = 'rgba(251, 191, 36, 0.2)';
+                    statusElement.style.borderColor = '#fbbf24';
+                    statusElement.style.color = '#fbbf24';
+                }
+
+                // Genres
+                const genresContainer = document.getElementById('movieGenres');
+                genresContainer.innerHTML = content.genres ? content.genres.map(genre => 
+                    `<span class="genre">${genre.name}</span>`
+                ).join('') : '';
+
+                // Additional metadata
+                this.renderAdditionalMetadata(content, isMovie);
+
+                // Download button (placeholder for ad link)
+                document.getElementById('downloadBtn').addEventListener('click', () => {
+                    window.open(APP_CONFIG.DOWNLOAD_AD_LINK, '_blank');
+                });
+
+                this.hideLoading();
+                document.getElementById('movieContent').style.display = 'block';
+            }
+
+            renderAdditionalMetadata(content, isMovie) {
+                const additionalMeta = document.getElementById('additionalMeta');
+                let metaHTML = '';
+
+                if (isMovie) {
+                    // Budget
+                    if (content.budget && content.budget > 0) {
+                        metaHTML += `
+                            <div class="meta-item">
+                                <h4>Budget</h4>
+                                <p>$${this.formatMoney(content.budget)}</p>
+                            </div>
+                        `;
+                    }
+
+                    // Revenue
+                    if (content.revenue && content.revenue > 0) {
+                        metaHTML += `
+                            <div class="meta-item">
+                                <h4>Revenue</h4>
+                                <p>$${this.formatMoney(content.revenue)}</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    // TV Show specific metadata
+                    if (content.number_of_episodes) {
+                        metaHTML += `
+                            <div class="meta-item">
+                                <h4>Episodes</h4>
+                                <p>${content.number_of_episodes} episodes</p>
+                            </div>
+                        `;
+                    }
+
+                    if (content.episode_run_time && content.episode_run_time.length > 0) {
+                        metaHTML += `
+                            <div class="meta-item">
+                                <h4>Episode Runtime</h4>
+                                <p>${content.episode_run_time[0]} min</p>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Original Language
+                if (content.original_language) {
+                    const languageNames = {
+                        'en': 'English',
+                        'es': 'Spanish',
+                        'fr': 'French',
+                        'de': 'German',
+                        'it': 'Italian',
+                        'ja': 'Japanese',
+                        'ko': 'Korean',
+                        'zh': 'Chinese',
+                        'hi': 'Hindi',
+                        'ar': 'Arabic',
+                        'pt': 'Portuguese',
+                        'ru': 'Russian'
+                    };
+                    
+                    metaHTML += `
+                        <div class="meta-item">
+                            <h4>Original Language</h4>
+                            <p>${languageNames[content.original_language] || content.original_language.toUpperCase()}</p>
+                        </div>
+                    `;
+                }
+
+                // Production Countries
+                if (content.production_countries && content.production_countries.length > 0) {
+                    metaHTML += `
+                        <div class="meta-item">
+                            <h4>Production Countries</h4>
+                            <p>${content.production_countries.map(country => country.name).join(', ')}</p>
+                        </div>
+                    `;
+                }
+
+                additionalMeta.innerHTML = metaHTML;
+            }
+
+            formatMoney(amount) {
+                if (amount >= 1000000000) {
+                    return (amount / 1000000000).toFixed(2) + 'B';
+                } else if (amount >= 1000000) {
+                    return (amount / 1000000).toFixed(1) + 'M';
+                } else if (amount >= 1000) {
+                    return (amount / 1000).toFixed(0) + 'K';
+                }
+                return amount.toLocaleString();
+            }
+
+            renderDirectorWriter(crew) {
+                const directorInfo = document.getElementById('directorInfo');
+                let directorHTML = '';
+
+                // Find director
+                const director = crew.find(person => person.job === 'Director');
+                if (director) {
+                    directorHTML += `
+                        <div class="director-item">
+                            <h4>Director</h4>
+                            <p>${director.name}</p>
+                        </div>
+                    `;
+                }
+
+                // Find writers (including screenplay, story, etc.)
+                const writers = crew.filter(person => 
+                    person.job === 'Writer' || 
+                    person.job === 'Screenplay' || 
+                    person.job === 'Story' ||
+                    person.job === 'Novel' ||
+                    person.department === 'Writing'
+                );
+
+                if (writers.length > 0) {
+                    // Get unique writers by name to avoid duplicates
+                    const uniqueWriters = writers.reduce((acc, writer) => {
+                        if (!acc.find(w => w.name === writer.name)) {
+                            acc.push(writer);
+                        }
+                        return acc;
+                    }, []);
+
+                    const writerNames = uniqueWriters.slice(0, 3).map(w => w.name).join(', ');
+                    directorHTML += `
+                        <div class="director-item">
+                            <h4>${uniqueWriters.length > 1 ? 'Writers' : 'Writer'}</h4>
+                            <p>${writerNames}</p>
+                        </div>
+                    `;
+                }
+
+                directorInfo.innerHTML = directorHTML;
+            }
+
+            renderTrailer(trailer) {
+                const trailerSection = document.getElementById('trailerSection');
+                const trailerPlayer = document.getElementById('trailerPlayer');
+                
+                trailerPlayer.innerHTML = `
+                    <iframe 
+                        src="https://www.youtube.com/embed/${trailer.key}"
+                        frameborder="0"
+                        allowfullscreen
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    ></iframe>
+                `;
+                
+                trailerSection.style.display = 'block';
+
+                // Watch Trailer button
+                document.getElementById('watchTrailerBtn').addEventListener('click', () => {
+                    trailerSection.scrollIntoView({ behavior: 'smooth' });
+                });
+            }
+
+            showNoTrailer() {
+                document.getElementById('noTrailerSection').style.display = 'block';
+                
+                // Hide watch trailer button or make it inactive
+                const trailerBtn = document.getElementById('watchTrailerBtn');
+                trailerBtn.style.opacity = '0.5';
+                trailerBtn.disabled = true;
+                trailerBtn.innerHTML = '<i class="fas fa-video-slash"></i> No Trailer';
+            }
+
+            renderCast(cast) {
+                const castContainer = document.getElementById('castContainer');
+                const topCast = cast.slice(0, 12); // Show top 12 cast members
+                
+                castContainer.innerHTML = topCast.map(actor => `
+                    <div class="cast-card">
+                        <img src="${actor.profile_path ? `${TMDB_IMAGE_BASE_URL}/w185${actor.profile_path}` : 'https://via.placeholder.com/185x278/333/fff?text=No+Photo'}" 
+                             alt="${actor.name}">
+                        <h4>${actor.name}</h4>
+                        <p>${actor.character}</p>
+                    </div>
+                `).join('');
+            }
+
+            renderSimilarContent(content) {
+                const similarContainer = document.getElementById('similarMovies');
+                
+                similarContainer.innerHTML = content.map(item => {
+                    const title = item.title || item.name;
+                    const contentType = this.contentType;
+                    return `
+                        <div class="similar-movie-card" onclick="window.location.href='movie.html?id=${item.id}&type=${contentType}'">
+                            <img src="${item.poster_path ? `${TMDB_IMAGE_BASE_URL}/w300${item.poster_path}` : 'https://via.placeholder.com/300x450/333/fff?text=No+Poster'}" 
+                                 alt="${title}">
+                            <h4>${title}</h4>
+                            <p><i class="fas fa-star"></i> ${item.vote_average ? item.vote_average.toFixed(1) : '0.0'}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showError(message) {
+                this.hideLoading();
+                document.getElementById('errorText').textContent = message;
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+
+            hideLoading() {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+
+            // Initialize Reviews System
+            initializeReviews() {
+                // Wait for Firebase to be available
+                if (typeof window.firebase === 'undefined') {
+                    setTimeout(() => this.initializeReviews(), 100);
+                    return;
+                }
+
+                this.reviewSystem = new ReviewSystem(this.contentId, this.contentType);
+                // Make reviewSystem globally accessible for delete buttons
+                window.reviewSystem = this.reviewSystem;
+            }
+        }
+
+        // Review System Class
+        class ReviewSystem {
+            constructor(contentId, contentType) {
+                this.contentId = contentId;
+                this.contentType = contentType;
+                this.currentUser = null;
+                this.selectedRating = 0;
+                this.userReview = null;
+
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.setupAuthStateListener();
+                this.loadReviews();
+            }
+
+            setupEventListeners() {
+                // Authentication
+                document.getElementById('signInBtn').addEventListener('click', () => this.signIn());
+                document.getElementById('signOutBtn').addEventListener('click', () => this.signOut());
+
+                // Review form
+                const stars = document.querySelectorAll('.star-rating i');
+                stars.forEach(star => {
+                    star.addEventListener('click', (e) => this.setRating(parseInt(e.target.dataset.rating)));
+                    star.addEventListener('mouseover', (e) => this.hoverRating(parseInt(e.target.dataset.rating)));
+                });
+
+                document.querySelector('.star-rating').addEventListener('mouseleave', () => this.resetRatingDisplay());
+                document.getElementById('reviewComment').addEventListener('input', () => this.checkFormValidity());
+                document.getElementById('submitReview').addEventListener('click', () => this.submitReview());
+                document.getElementById('cancelReview').addEventListener('click', () => this.cancelReview());
+
+                // Sort reviews
+                document.getElementById('sortReviews').addEventListener('change', (e) => this.sortReviews(e.target.value));
+            }
+
+            setupAuthStateListener() {
+                window.firebase.onAuthStateChanged(window.firebase.auth, (user) => {
+                    this.currentUser = user;
+                    this.updateAuthUI();
+                });
+            }
+
+            async signIn() {
+                try {
+                    await window.firebase.signInWithPopup(window.firebase.auth, window.firebase.provider);
+                } catch (error) {
+                    console.error('Sign in failed:', error);
+                    if (error.code === 'auth/unauthorized-domain') {
+                        alert('Sign-in failed: This domain is not authorized. The domain needs to be added to Firebase Console > Authentication > Settings > Authorized domains. Please contact the site administrator.');
+                    } else {
+                        alert('Sign in failed. Please try again. Error: ' + error.message);
+                    }
+                }
+            }
+
+            async signOut() {
+                try {
+                    await window.firebase.signOut(window.firebase.auth);
+                } catch (error) {
+                    console.error('Sign out failed:', error);
+                }
+            }
+
+            updateAuthUI() {
+                const signInBtn = document.getElementById('signInBtn');
+                const userInfo = document.getElementById('userInfo');
+                const reviewForm = document.getElementById('reviewForm');
+
+                if (this.currentUser) {
+                    signInBtn.style.display = 'none';
+                    userInfo.style.display = 'flex';
+                    reviewForm.style.display = 'block';
+
+                    document.getElementById('userPhoto').src = this.currentUser.photoURL;
+                    document.getElementById('userName').textContent = this.currentUser.displayName;
+
+                    this.checkExistingReview();
+                } else {
+                    signInBtn.style.display = 'flex';
+                    userInfo.style.display = 'none';
+                    reviewForm.style.display = 'none';
+                }
+            }
+
+            async checkExistingReview() {
+                if (!this.currentUser) return;
+
+                try {
+                    const reviewsQuery = window.firebase.query(
+                        window.firebase.collection(window.firebase.db, 'reviews'),
+                        window.firebase.where('contentId', '==', this.contentId),
+                        window.firebase.where('contentType', '==', this.contentType),
+                        window.firebase.where('userId', '==', this.currentUser.uid)
+                    );
+
+                    const querySnapshot = await window.firebase.getDocs(reviewsQuery);
+                    if (!querySnapshot.empty) {
+                        this.userReview = querySnapshot.docs[0];
+                        this.populateExistingReview();
+                    }
+                } catch (error) {
+                    console.error('Error checking existing review:', error);
+                }
+            }
+
+            populateExistingReview() {
+                if (!this.userReview) return;
+
+                const data = this.userReview.data();
+                this.setRating(data.rating);
+                document.getElementById('reviewComment').value = data.comment;
+                document.getElementById('submitReview').textContent = 'Update Review';
+                this.checkFormValidity();
+            }
+
+            setRating(rating) {
+                this.selectedRating = rating;
+                this.updateRatingDisplay(rating);
+                document.getElementById('selectedRating').textContent = `${rating} ${rating === 1 ? 'star' : 'stars'}`;
+                this.checkFormValidity();
+            }
+
+            hoverRating(rating) {
+                this.updateRatingDisplay(rating);
+            }
+
+            resetRatingDisplay() {
+                this.updateRatingDisplay(this.selectedRating);
+            }
+
+            updateRatingDisplay(rating) {
+                const stars = document.querySelectorAll('.star-rating i');
+                stars.forEach((star, index) => {
+                    star.classList.toggle('active', index < rating);
+                });
+            }
+
+            checkFormValidity() {
+                const comment = document.getElementById('reviewComment').value.trim();
+                const submitBtn = document.getElementById('submitReview');
+                
+                submitBtn.disabled = !(this.selectedRating > 0 && comment.length >= 10);
+            }
+
+            async submitReview() {
+                if (!this.currentUser || this.selectedRating === 0) return;
+
+                const comment = document.getElementById('reviewComment').value.trim();
+                if (comment.length < 10) {
+                    alert('Please write at least 10 characters in your review.');
+                    return;
+                }
+
+                const reviewData = {
+                    contentId: this.contentId,
+                    contentType: this.contentType,
+                    userId: this.currentUser.uid,
+                    userName: this.currentUser.displayName,
+                    userEmail: this.currentUser.email,
+                    userPhoto: this.currentUser.photoURL,
+                    rating: this.selectedRating,
+                    comment: comment,
+                    timestamp: window.firebase.serverTimestamp()
+                };
+
+                try {
+                    if (this.userReview) {
+                        // Update existing review
+                        await window.firebase.updateDoc(this.userReview.ref, reviewData);
+                        alert('Review updated successfully!');
+                    } else {
+                        // Add new review
+                        await window.firebase.addDoc(window.firebase.collection(window.firebase.db, 'reviews'), reviewData);
+                        alert('Review submitted successfully!');
+                    }
+
+                    this.cancelReview();
+                    this.loadReviews();
+                } catch (error) {
+                    console.error('Error submitting review:', error);
+                    alert('Failed to submit review. Please try again.');
+                }
+            }
+
+            cancelReview() {
+                this.selectedRating = 0;
+                this.updateRatingDisplay(0);
+                document.getElementById('selectedRating').textContent = 'Select a rating';
+                document.getElementById('reviewComment').value = '';
+                document.getElementById('submitReview').textContent = 'Submit Review';
+                document.getElementById('submitReview').disabled = true;
+            }
+
+            async loadReviews() {
+                try {
+                    const reviewsQuery = window.firebase.query(
+                        window.firebase.collection(window.firebase.db, 'reviews'),
+                        window.firebase.where('contentId', '==', this.contentId),
+                        window.firebase.where('contentType', '==', this.contentType),
+                        window.firebase.orderBy('timestamp', 'desc')
+                    );
+
+                    const querySnapshot = await window.firebase.getDocs(reviewsQuery);
+                    const reviews = [];
+                    
+                    querySnapshot.forEach((doc) => {
+                        reviews.push({ id: doc.id, ...doc.data(), ref: doc.ref });
+                    });
+
+                    this.displayReviews(reviews);
+                    this.updateReviewStats(reviews);
+                } catch (error) {
+                    console.error('Error loading reviews:', error);
+                    document.getElementById('reviewsList').innerHTML = '<div class="no-reviews"><i class="fas fa-exclamation-triangle"></i><h3>Failed to load reviews</h3></div>';
+                }
+            }
+
+            displayReviews(reviews) {
+                const reviewsList = document.getElementById('reviewsList');
+                
+                if (reviews.length === 0) {
+                    reviewsList.innerHTML = '<div class="no-reviews"><i class="fas fa-comments"></i><h3>No reviews yet</h3><p>Be the first to review this content!</p></div>';
+                    return;
+                }
+
+                const reviewsHTML = reviews.map(review => {
+                    const isCurrentUser = this.currentUser && review.userId === this.currentUser.uid;
+                    const reviewDate = review.timestamp ? new Date(review.timestamp.seconds * 1000).toLocaleDateString() : 'Recently';
+                    
+                    return `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <div class="reviewer-info">
+                                    <img src="${review.userPhoto || 'https://via.placeholder.com/35x35/333/fff?text=U'}" alt="${review.userName}" class="reviewer-photo">
+                                    <div class="reviewer-details">
+                                        <h4>${review.userName}</h4>
+                                        <div class="review-date">${reviewDate}</div>
+                                    </div>
+                                </div>
+                                <div class="review-rating">
+                                    ${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)} ${review.rating}/5
+                                </div>
+                            </div>
+                            <div class="review-text">${review.comment}</div>
+                            ${isCurrentUser ? `
+                                <div class="review-actions">
+                                    <button class="review-action-btn delete-btn" onclick="reviewSystem.deleteReview('${review.id}')">Delete</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+                reviewsList.innerHTML = reviewsHTML;
+            }
+
+            updateReviewStats(reviews) {
+                const totalReviews = reviews.length;
+                const avgRating = totalReviews > 0 ? 
+                    (reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews).toFixed(1) : 
+                    '0.0';
+
+                document.getElementById('avgRating').innerHTML = `<i class="fas fa-star"></i> ${avgRating}`;
+                document.getElementById('totalReviews').textContent = `${totalReviews} review${totalReviews !== 1 ? 's' : ''}`;
+            }
+
+            async deleteReview(reviewId) {
+                if (!confirm('Are you sure you want to delete your review?')) return;
+
+                try {
+                    await window.firebase.deleteDoc(window.firebase.doc(window.firebase.db, 'reviews', reviewId));
+                    this.userReview = null;
+                    this.loadReviews();
+                    alert('Review deleted successfully!');
+                } catch (error) {
+                    console.error('Error deleting review:', error);
+                    alert('Failed to delete review. Please try again.');
+                }
+            }
+
+            sortReviews(sortBy) {
+                this.loadReviewsSorted(sortBy);
+            }
+
+            async loadReviewsSorted(sortBy) {
+                try {
+                    let orderByField, direction;
+                    
+                    switch (sortBy) {
+                        case 'oldest':
+                            orderByField = 'timestamp';
+                            direction = 'asc';
+                            break;
+                        case 'highest':
+                            orderByField = 'rating';
+                            direction = 'desc';
+                            break;
+                        case 'lowest':
+                            orderByField = 'rating';
+                            direction = 'asc';
+                            break;
+                        default: // newest
+                            orderByField = 'timestamp';
+                            direction = 'desc';
+                    }
+
+                    const reviewsQuery = window.firebase.query(
+                        window.firebase.collection(window.firebase.db, 'reviews'),
+                        window.firebase.where('contentId', '==', this.contentId),
+                        window.firebase.where('contentType', '==', this.contentType),
+                        window.firebase.orderBy(orderByField, direction)
+                    );
+
+                    const querySnapshot = await window.firebase.getDocs(reviewsQuery);
+                    const reviews = [];
+                    
+                    querySnapshot.forEach((doc) => {
+                        reviews.push({ id: doc.id, ...doc.data(), ref: doc.ref });
+                    });
+
+                    this.displayReviews(reviews);
+                } catch (error) {
+                    console.error('Error sorting reviews:', error);
+                }
+            }
+        }
+
+        // Initialize movie details when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new MovieDetails();
+        });
+    </script>
+</body>
+</html>
